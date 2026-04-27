@@ -1,0 +1,63 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'credit-bureau-monitor'
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+rule_files:
+  # - "first_rules.yml"
+  # - "second_rules.yml"
+
+scrape_configs:
+  # Eureka Server
+  - job_name: 'eureka-server'
+    static_configs:
+      - targets: ['eureka-server:8761']
+    metrics_path: '/actuator/prometheus'
+
+  # Config Server
+  - job_name: 'config-server'
+    static_configs:
+      - targets: ['config-server:8888']
+    metrics_path: '/actuator/prometheus'
+
+  # Customer Service
+  - job_name: 'customer-service'
+    static_configs:
+      - targets: ['customer-service:8081']
+    metrics_path: '/actuator/prometheus'
+
+  # Credit Score Service
+  - job_name: 'credit-score-service'
+    static_configs:
+      - targets: ['credit-score-service:8082']
+    metrics_path: '/actuator/prometheus'
+
+  # Loan Eligibility Service
+  - job_name: 'loan-eligibility-service'
+    static_configs:
+      - targets: ['loan-eligibility-service:8083']
+    metrics_path: '/actuator/prometheus'
+
+  # Report Service
+  - job_name: 'report-service'
+    static_configs:
+      - targets: ['report-service:8084']
+    metrics_path: '/actuator/prometheus'
+
+  # API Gateway
+  - job_name: 'api-gateway'
+    static_configs:
+      - targets: ['api-gateway:8080']
+    metrics_path: '/actuator/prometheus'
+
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
