@@ -1,0 +1,140 @@
+{
+  "title": "Credit Bureau Platform",
+  "uid": "credit-bureau-v2",
+  "timezone": "browser",
+  "refresh": "30s",
+  "schemaVersion": 38,
+  "time": { "from": "now-30m", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "application",
+        "label": "Application",
+        "type": "query",
+        "datasource": "prometheus",
+        "query": "label_values(jvm_memory_used_bytes, application)",
+        "refresh": 2,
+        "sort": 1
+      },
+      {
+        "name": "instance",
+        "label": "Instance",
+        "type": "query",
+        "datasource": "prometheus",
+        "query": "label_values(jvm_memory_used_bytes{application=\"$application\"}, instance)",
+        "refresh": 2,
+        "sort": 1
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1, "title": "Uptime", "type": "stat",
+      "gridPos": { "x": 0, "y": 0, "w": 4, "h": 4 },
+      "datasource": "prometheus",
+      "targets": [{ "expr": "process_uptime_seconds{application=\"$application\",instance=\"$instance\"}", "legendFormat": "Uptime" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "none" },
+      "fieldConfig": { "defaults": { "unit": "s", "color": { "mode": "fixed", "fixedColor": "green" } } }
+    },
+    {
+      "id": 2, "title": "Heap Used", "type": "stat",
+      "gridPos": { "x": 4, "y": 0, "w": 4, "h": 4 },
+      "datasource": "prometheus",
+      "targets": [{ "expr": "sum(jvm_memory_used_bytes{application=\"$application\",instance=\"$instance\",area=\"heap\"})", "legendFormat": "Heap" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "none" },
+      "fieldConfig": { "defaults": { "unit": "bytes", "color": { "mode": "fixed", "fixedColor": "blue" } } }
+    },
+    {
+      "id": 3, "title": "Non-Heap Used", "type": "stat",
+      "gridPos": { "x": 8, "y": 0, "w": 4, "h": 4 },
+      "datasource": "prometheus",
+      "targets": [{ "expr": "sum(jvm_memory_used_bytes{application=\"$application\",instance=\"$instance\",area=\"nonheap\"})", "legendFormat": "Non-Heap" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "none" },
+      "fieldConfig": { "defaults": { "unit": "bytes", "color": { "mode": "fixed", "fixedColor": "purple" } } }
+    },
+    {
+      "id": 4, "title": "CPU Usage", "type": "stat",
+      "gridPos": { "x": 12, "y": 0, "w": 4, "h": 4 },
+      "datasource": "prometheus",
+      "targets": [{ "expr": "process_cpu_usage{application=\"$application\",instance=\"$instance\"}", "legendFormat": "CPU" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "none" },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": 0 }, { "color": "yellow", "value": 0.5 }, { "color": "red", "value": 0.8 }] } } }
+    },
+    {
+      "id": 5, "title": "Live Threads", "type": "stat",
+      "gridPos": { "x": 16, "y": 0, "w": 4, "h": 4 },
+      "datasource": "prometheus",
+      "targets": [{ "expr": "jvm_threads_live_threads{application=\"$application\",instance=\"$instance\"}", "legendFormat": "Threads" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "none" },
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "orange" } } }
+    },
+    {
+      "id": 6, "title": "Loaded Classes", "type": "stat",
+      "gridPos": { "x": 20, "y": 0, "w": 4, "h": 4 },
+      "datasource": "prometheus",
+      "targets": [{ "expr": "jvm_classes_loaded_classes{application=\"$application\",instance=\"$instance\"}", "legendFormat": "Classes" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "none" },
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "teal" } } }
+    },
+    {
+      "id": 7, "title": "JVM Memory Used", "type": "timeseries",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
+      "datasource": "prometheus",
+      "targets": [
+        { "expr": "sum(jvm_memory_used_bytes{application=\"$application\",instance=\"$instance\",area=\"heap\"})", "legendFormat": "Heap" },
+        { "expr": "sum(jvm_memory_used_bytes{application=\"$application\",instance=\"$instance\",area=\"nonheap\"})", "legendFormat": "Non-Heap" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "bytes" } }
+    },
+    {
+      "id": 8, "title": "CPU Usage Over Time", "type": "timeseries",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "datasource": "prometheus",
+      "targets": [
+        { "expr": "process_cpu_usage{application=\"$application\",instance=\"$instance\"}", "legendFormat": "Process CPU" },
+        { "expr": "system_cpu_usage{application=\"$application\",instance=\"$instance\"}", "legendFormat": "System CPU" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percentunit" } }
+    },
+    {
+      "id": 9, "title": "HTTP Request Rate", "type": "timeseries",
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
+      "datasource": "prometheus",
+      "targets": [
+        { "expr": "rate(http_server_requests_seconds_count{application=\"$application\",instance=\"$instance\"}[1m])", "legendFormat": "{{method}} {{uri}} {{status}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps" } }
+    },
+    {
+      "id": 10, "title": "HTTP Request Duration", "type": "timeseries",
+      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
+      "datasource": "prometheus",
+      "targets": [
+        { "expr": "rate(http_server_requests_seconds_sum{application=\"$application\",instance=\"$instance\"}[1m]) / rate(http_server_requests_seconds_count{application=\"$application\",instance=\"$instance\"}[1m])", "legendFormat": "{{uri}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s" } }
+    },
+    {
+      "id": 11, "title": "JVM Threads", "type": "timeseries",
+      "gridPos": { "x": 0, "y": 20, "w": 12, "h": 8 },
+      "datasource": "prometheus",
+      "targets": [
+        { "expr": "jvm_threads_live_threads{application=\"$application\",instance=\"$instance\"}", "legendFormat": "Live" },
+        { "expr": "jvm_threads_daemon_threads{application=\"$application\",instance=\"$instance\"}", "legendFormat": "Daemon" },
+        { "expr": "jvm_threads_peak_threads{application=\"$application\",instance=\"$instance\"}", "legendFormat": "Peak" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" } }
+    },
+    {
+      "id": 12, "title": "HikariCP Connection Pool", "type": "timeseries",
+      "gridPos": { "x": 12, "y": 20, "w": 12, "h": 8 },
+      "datasource": "prometheus",
+      "targets": [
+        { "expr": "hikaricp_connections_active{application=\"$application\",instance=\"$instance\"}", "legendFormat": "Active" },
+        { "expr": "hikaricp_connections_idle{application=\"$application\",instance=\"$instance\"}", "legendFormat": "Idle" },
+        { "expr": "hikaricp_connections_pending{application=\"$application\",instance=\"$instance\"}", "legendFormat": "Pending" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" } }
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Credit Bureau Platform — Dev Portal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #0f1117; color: #e2e8f0; min-height: 100vh; padding: 32px 24px; }
+    h1 { font-size: 1.8rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .subtitle { color: #94a3b8; font-size: 0.9rem; margin-bottom: 32px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+    .card { background: #1e2330; border: 1px solid #2d3748; border-radius: 12px; padding: 20px; }
+    .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .badge { font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+    .badge-green  { background: #064e3b; color: #6ee7b7; }
+    .badge-blue   { background: #1e3a5f; color: #93c5fd; }
+    .badge-purple { background: #3b1f5e; color: #c4b5fd; }
+    .badge-orange { background: #431407; color: #fdba74; }
+    .badge-gray   { background: #1f2937; color: #9ca3af; }
+    .card h2 { font-size: 1rem; font-weight: 600; color: #f1f5f9; }
+    .card p  { font-size: 0.78rem; color: #64748b; margin-bottom: 14px; line-height: 1.5; }
+    .links { display: flex; flex-direction: column; gap: 8px; }
+    a.link-btn {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 14px; border-radius: 8px; text-decoration: none;
+      font-size: 0.82rem; font-weight: 500; transition: opacity 0.15s;
+      border: 1px solid transparent;
+    }
+    a.link-btn:hover { opacity: 0.8; }
+    a.link-btn .label { display: flex; align-items: center; gap: 8px; }
+    a.link-btn .port { font-size: 0.7rem; opacity: 0.6; }
+    .btn-swagger  { background: #1a3a2a; border-color: #166534; color: #4ade80; }
+    .btn-api      { background: #1e3a5f; border-color: #1d4ed8; color: #93c5fd; }
+    .btn-health   { background: #1f2937; border-color: #374151; color: #9ca3af; }
+    .btn-monitor  { background: #2d1b4e; border-color: #6d28d9; color: #c4b5fd; }
+    .btn-eureka   { background: #431407; border-color: #9a3412; color: #fb923c; }
+    .divider { border: none; border-top: 1px solid #2d3748; margin: 12px 0; }
+    .section-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: #475569; margin-bottom: 6px; }
+    .full-width { grid-column: 1 / -1; }
+    .row { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; display: inline-block; }
+  </style>
+</head>
+<body>
+
+<h1>🏦 Credit Bureau Platform</h1>
+<p class="subtitle">Developer Portal — click any link to open in browser</p>
+
+<div class="grid">
+
+  <!-- CUSTOMER SERVICE -->
+  <div class="card">
+    <div class="card-header">
+      <span class="badge badge-green">Port 8081</span>
+      <h2>Customer Service</h2>
+    </div>
+    <p>Customer registration, KYC validation, and profile management.</p>
+    <div class="section-label">Swagger</div>
+    <div class="links">
+      <a class="link-btn btn-swagger" href="http://localhost:8081/swagger-ui.html" target="_blank">
+        <span class="label">📄 Swagger UI</span><span class="port">:8081</span>
+      </a>
+      <a class="link-btn btn-api" href="http://localhost:8081/v3/api-docs" target="_blank">
+        <span class="label">🔗 OpenAPI JSON</span><span class="port">:8081</span>
+      </a>
+    </div>
+    <hr class="divider"/>
+    <div class="section-label">Endpoints</div>
+    <div class="links">
+      <a class="link-btn btn-api" href="http://localhost:8081/api/v1/customers" target="_blank">
+        <span class="label">GET /api/v1/customers</span><span class="port">List All</span>
+      </a>
+      <a class="link-btn btn-health" href="http://localhost:8081/api/v1/customers/health" target="_blank">
+        <span class="label">GET /api/v1/customers/health</span><span class="port">Health</span>
+      </a>
+      <a class="link-btn btn-health" href="http://localhost:8081/actuator/health" target="_blank">
+        <span class="label">⚙️ Actuator Health</span><span class="port">:8081</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- CREDIT SCORE SERVICE -->
+  <div class="card">
+    <div class="card-header">
+      <span class="badge badge-blue">Port 8082</span>
+      <h2>Credit Score Service</h2>
+    </div>
+    <p>Rule-based scoring engine. Score range 300–900 across 4 weighted factors.</p>
+    <div class="section-label">Swagger</div>
+    <div class="links">
+      <a class="link-btn btn-swagger" href="http://localhost:8082/swagger-ui.html" target="_blank">
+        <span class="label">📄 Swagger UI</span><span class="port">:8082</span>
+      </a>
+      <a class="link-btn btn-api" href="http://localhost:8082/v3/api-docs" target="_blank">
+        <span class="label">🔗 OpenAPI JSON</span><span class="port">:8082</span>
+      </a>
+    </div>
+    <hr class="divider"/>
+    <div class="section-label">Endpoints</div>
+    <div class="links">
+      <a class="link-btn btn-api" href="http://localhost:8082/api/v1/credit-scores/1" target="_blank">
+        <span class="label">GET /api/v1/credit-scores/1</span><span class="port">By Customer</span>
+      </a>
+      <a class="link-btn btn-health" href="http://localhost:8082/api/v1/credit-scores/health" target="_blank">
+        <span class="label">GET /api/v1/credit-scores/health</span><span class="port">Health</span>
+      </a>
+      <a class="link-btn btn-health" href="http://localhost:8082/actuator/health" target="_blank">
+        <span class="label">⚙️ Actuator Health</span><span class="port">:8082</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- LOAN ELIGIBILITY SERVICE -->
+  <div class="card">
+    <div class="card-header">
+      <span class="badge badge-purple">Port 8083</span>
+      <h2>Loan Eligibility Service</h2>
+    </div>
+    <p>Eligibility decisions based on credit score. Calls Credit Score Service via Feign.</p>
+    <div class="section-label">Swagger</div>
+    <div class="links">
+      <a class="link-btn btn-swagger" href="http://localhost:8083/swagger-ui.html" target="_blank">
+        <span class="label">📄 Swagger UI</span><span class="port">:8083</span>
+      </a>
+      <a class="link-btn btn-api" href="http://localhost:8083/v3/api-docs" target="_blank">
+        <span class="label">🔗 OpenAPI JSON</span><span class="port">:8083</span>
+      </a>
+    </div>
+    <hr class="divider"/>
+    <div class="section-label">Endpoints</div>
+    <div class="links">
+      <a class="link-btn btn-api" href="http://localhost:8083/api/v1/eligibility/1" target="_blank">
+        <span class="label">GET /api/v1/eligibility/1</span><span class="port">By Customer</span>
+      </a>
+      <a class="link-btn btn-health" href="http://localhost:8083/api/v1/eligibility/health" target="_blank">
+        <span class="label">GET /api/v1/eligibility/health</span><span class="port">Health</span>
+      </a>
+      <a class="link-btn btn-health" href="http://localhost:8083/actuator/health" target="_blank">
+        <span class="label">⚙️ Actuator Health</span><span class="port">:8083</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- REPORT SERVICE -->
+  <div class="card">
+    <div class="card-header">
+      <span class="badge badge-orange">Port 8084</span>
+      <h2>Report Service</h2>
+    </div>
+    <p>Bureau-style credit report generation. Aggregates Customer + Credit Score data.</p>
+    <div class="section-label">Swagger</div>
+    <div class="links">
+      <a class="link-btn btn-swagger" href="http://localhost:8084/swagger-ui.html" target="_blank">
+        <span class="label">📄 Swagger UI</span><span class="port">:8084</span>
+      </a>
+      <a class="link-btn btn-api" href="http://localhost:8084/v3/api-docs" target="_blank">
+        <span class="label">🔗 OpenAPI JSON</span><span class="port">:8084</span>
+      </a>
+    </div>
+    <hr class="divider"/>
+    <div class="section-label">Endpoints</div>
+    <div class="links">
+      <a class="link-btn btn-api" href="http://localhost:8084/api/v1/reports/1" target="_blank">
+        <span class="label">GET /api/v1/reports/1</span><span class="port">By Report ID</span>
+      </a>
+      <a class="link-btn btn-health" href="http://localhost:8084/api/v1/reports/health" target="_blank">
+        <span class="label">GET /api/v1/reports/health</span><span class="port">Health</span>
+      </a>
+      <a class="link-btn btn-health" href="http://localhost:8084/actuator/health" target="_blank">
+        <span class="label">⚙️ Actuator Health</span><span class="port">:8084</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- INFRASTRUCTURE -->
+  <div class="card">
+    <div class="card-header">
+      <span class="badge badge-gray">Infrastructure</span>
+      <h2>API Gateway &amp; Registry</h2>
+    </div>
+    <p>API Gateway routes all traffic. Eureka handles service discovery.</p>
+    <div class="links">
+      <a class="link-btn btn-eureka" href="http://localhost:8761" target="_blank">
+        <span class="label">🟠 Eureka Dashboard</span><span class="port">:8761</span>
+      </a>
+      <a class="link-btn btn-health" href="http://localhost:8080/actuator/health" target="_blank">
+        <span class="label">⚙️ Gateway Actuator Health</span><span class="port">:8080</span>
+      </a>
+      <a class="link-btn btn-health" href="http://localhost:8080/actuator/gateway/routes" target="_blank">
+        <span class="label">🗺️ Gateway Routes</span><span class="port">:8080</span>
+      </a>
+      <a class="link-btn btn-health" href="http://localhost:8888/actuator/health" target="_blank">
+        <span class="label">⚙️ Config Server Health</span><span class="port">:8888</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- MONITORING -->
+  <div class="card">
+    <div class="card-header">
+      <span class="badge badge-purple">Monitoring</span>
+      <h2>Prometheus &amp; Grafana</h2>
+    </div>
+    <p>Metrics scraping via Prometheus. Dashboards in Grafana (admin/admin).</p>
+    <div class="links">
+      <a class="link-btn btn-monitor" href="http://localhost:9090" target="_blank">
+        <span class="label">📊 Prometheus</span><span class="port">:9090</span>
+      </a>
+      <a class="link-btn btn-monitor" href="http://localhost:9090/targets" target="_blank">
+        <span class="label">🎯 Prometheus Targets</span><span class="port">:9090</span>
+      </a>
+      <a class="link-btn btn-monitor" href="http://localhost:3000" target="_blank">
+        <span class="label">📈 Grafana Dashboards</span><span class="port">:3000</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- GATEWAY PASSTHROUGH -->
+  <div class="card full-width">
+    <div class="card-header">
+      <span class="badge badge-blue">Port 8080</span>
+      <h2>API Gateway — All Routes</h2>
+    </div>
+    <p>All endpoints accessible via the gateway at <strong>localhost:8080</strong>. Use these in production/testing.</p>
+    <div class="row">
+      <a class="link-btn btn-api" href="http://localhost:8080/api/v1/customers" target="_blank">
+        <span class="label">👤 Customers</span>
+      </a>
+      <a class="link-btn btn-api" href="http://localhost:8080/api/v1/credit-scores/1" target="_blank">
+        <span class="label">📊 Credit Score /1</span>
+      </a>
+      <a class="link-btn btn-api" href="http://localhost:8080/api/v1/eligibility/1" target="_blank">
+        <span class="label">✅ Eligibility /1</span>
+      </a>
+      <a class="link-btn btn-api" href="http://localhost:8080/api/v1/reports/1" target="_blank">
+        <span class="label">📋 Report /1</span>
+      </a>
+    </div>
+    <hr class="divider"/>
+    <div class="section-label">Prometheus Metrics (direct per service)</div>
+    <div class="row">
+      <a class="link-btn btn-health" href="http://localhost:8081/actuator/prometheus" target="_blank">
+        <span class="label">Customer Metrics</span>
+      </a>
+      <a class="link-btn btn-health" href="http://localhost:8082/actuator/prometheus" target="_blank">
+        <span class="label">Credit Score Metrics</span>
+      </a>
+      <a class="link-btn btn-health" href="http://localhost:8083/actuator/prometheus" target="_blank">
+        <span class="label">Eligibility Metrics</span>
+      </a>
+      <a class="link-btn btn-health" href="http://localhost:8084/actuator/prometheus" target="_blank">
+        <span class="label">Report Metrics</span>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<p style="margin-top:32px; font-size:0.75rem; color:#334155; text-align:center;">
+  Credit Bureau Platform · All services must be running locally for links to work
+</p>
+
+</body>
+</html>

@@ -468,5 +468,5 @@ Result: Services isolated but continue running locally
 
 ---
 
-**For operational procedures, see SETUP.md**
+**For operational procedures, see SETUP_GUIDE.md**
 
