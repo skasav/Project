@@ -1,5 +1,10 @@
 # Credit Scoring Bureau Platform
 
+![Java](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.4-green)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-blue)
+![Docker](https://img.shields.io/badge/Docker-Enabled-blue)
+
 A comprehensive, production-ready **Enterprise Microservices Architecture** demonstrating best practices with Spring Boot, Spring Cloud, and Docker. This platform simulates a credit scoring bureau similar to TransUnion, with real-world complexity, microservices patterns, and complete observability.
 
 ## 🏗️ Architecture Overview
@@ -38,11 +43,11 @@ Infrastructure Services:
 └──────────────────┘  └──────────────┘
 
 Monitoring Stack:
-┌──────────────────┐  ┌────────────┐
-│ Prometheus       │  │ Grafana    │
-│ (9090)           │  │ (3000)     │
-│ Metrics Storage  │  │ Dashboard  │
-└──────────────────┘  └────────────┘
+┌──────────────────┐  ┌────────────┐  ┌──────────────┐  ┌────────────┐
+│ Prometheus       │  │ Grafana    │  │ Alertmanager │  │ Zipkin     │
+│ (9090)           │  │ (3000)     │  │ (9093)       │  │ (9411)     │
+│ Metrics Storage  │  │ Dashboard  │  │ Alerts       │  │ Tracing    │
+└──────────────────┘  └────────────┘  └──────────────┘  └────────────┘
 ```
 
 ## 📋 Project Structure
@@ -151,6 +156,7 @@ credit-bureau-platform/
 ├── pom.xml                          # Parent Maven POM
 ├── docker-compose.yml               # Orchestration
 ├── prometheus.yml                   # Metrics scraping
+├── alert.rules.yml                  # Prometheus alert rules
 ├── init-db.sql                      # Database initialization
 └── README.md                        # This file
 ```
@@ -158,7 +164,7 @@ credit-bureau-platform/
 ## 🚀 Quick Start
 
 ### Prerequisites
-- **Java 17+**
+- **Java 21+**
 - **Maven 3.8+**
 - **Docker & Docker Compose**
 - **PostgreSQL** (or use Docker)
@@ -180,12 +186,10 @@ docker-compose up --build
 **Access Services:**
 - **API Gateway**: http://localhost:8080
 - **Eureka Dashboard**: http://localhost:8761
-- **Swagger UI Examples**:
-  - Customer: http://localhost:8081/swagger-ui.html
-  - Credit Score: http://localhost:8082/swagger-ui.html
-  - Eligibility: http://localhost:8083/swagger-ui.html
-  - Report: http://localhost:8084/swagger-ui.html
+- **Aggregated Swagger UI**: http://localhost:8080/swagger-ui.html
 - **Prometheus**: http://localhost:9090
+- **Alertmanager**: http://localhost:9093
+- **Zipkin Tracing**: http://localhost:9411
 - **Grafana**: http://localhost:3000 (admin/admin)
 
 ### Option 2: Run Locally with Maven
@@ -243,10 +247,11 @@ cd api-gateway
 mvn spring-boot:run
 ```
 
-#### Step 4: Optional - Start Prometheus & Grafana
+#### Step 4: Optional - Start Prometheus & Grafana & Zipkin
 ```bash
 docker run -d -p 9090:9090 -v $(pwd)/prometheus.yml:/etc/prometheus/prometheus.yml prom/prometheus
 docker run -d -p 3000:3000 -e GF_SECURITY_ADMIN_PASSWORD=admin grafana/grafana
+docker run -d -p 9411:9411 openzipkin/zipkin
 ```
 
 ## 🔌 API Endpoints
@@ -321,6 +326,10 @@ curl http://localhost:8080/api/v1/reports/1
 
 ## 📊 Monitoring & Observability
 
+### Distributed Tracing (Zipkin)
+All requests are traced across microservices. Each log entry includes a `traceId` and `spanId`.
+- Access Zipkin UI at `http://localhost:9411` to visualize the full journey of a request across the gateway and underlying services.
+
 ### Prometheus Metrics
 All services expose Prometheus metrics at `/actuator/prometheus`:
 - **JVM Metrics**: Memory, garbage collection, threads
@@ -331,6 +340,17 @@ All services expose Prometheus metrics at `/actuator/prometheus`:
 Access Prometheus:
 ```
 http://localhost:9090/targets
+```
+
+### Alerting (Alertmanager)
+Prometheus is configured with alerting rules (`alert.rules.yml`) to notify when:
+- Services go down
+- High error rates are detected (e.g., > 5% 5xx errors)
+- High heap memory usage (> 80%)
+
+Access Alertmanager:
+```
+http://localhost:9093
 ```
 
 ### Grafana Dashboards
@@ -538,19 +558,20 @@ All targets should show as "UP" (green)
 
 | Component | Technology | Version |
 |---|---|---|
-| Language | Java | 17+ |
-| Framework | Spring Boot | 3.2.x |
+| Language | Java | 21 |
+| Framework | Spring Boot | 3.2.4 |
 | Cloud Framework | Spring Cloud | 2023.0.x |
 | Service Discovery | Netflix Eureka | 2.x |
 | API Gateway | Spring Cloud Gateway | 2023.0.x |
 | Configuration | Spring Cloud Config | 2023.0.x |
 | Inter-Service Calls | OpenFeign | 4.x |
-| Database | PostgreSQL | 14+ |
+| Database | PostgreSQL | 15 |
 | ORM | Hibernate + JPA | 6.x |
 | Build Tool | Maven | 3.8+ |
 | Container | Docker | 20.10+ |
 | Orchestration | Docker Compose | 3.8 |
 | Metrics | Micrometer + Prometheus | Latest |
+| Tracing | Zipkin + Micrometer | Latest |
 | Visualization | Grafana | Latest |
 | API Documentation | SpringDoc OpenAPI | 2.1.x |
 
@@ -576,7 +597,7 @@ MIT License - See LICENSE file for details
 ## 🤝 Contributing
 
 1. Follow specifications in `specs/` directory
-2. Maintain Java 17+ compatibility
+2. Maintain Java 21 compatibility
 3. Write comprehensive tests
 4. Document API changes in Swagger
 5. Update metrics and monitoring configs
@@ -591,4 +612,3 @@ For issues or questions, refer to:
 ---
 
 **Built with ❤️ following Enterprise Architecture Best Practices**
-

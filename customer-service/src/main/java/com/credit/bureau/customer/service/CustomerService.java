@@ -6,6 +6,8 @@ import com.credit.bureau.customer.dto.CreateCustomerRequestDTO;
 import com.credit.bureau.customer.dto.CustomerResponseDTO;
 import com.credit.bureau.customer.entity.Customer;
 import com.credit.bureau.customer.repository.CustomerRepository;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -22,19 +24,33 @@ public class CustomerService {
     @Autowired
     private CustomerRepository customerRepository;
 
+    private final Counter customersRegistered;
+    private final Counter registrationErrors;
+
+    public CustomerService(MeterRegistry registry) {
+        this.customersRegistered = Counter.builder("customers_registered_total")
+                .description("Total number of customers registered")
+                .register(registry);
+        this.registrationErrors = Counter.builder("customer_registration_errors_total")
+                .description("Total number of customer registration errors")
+                .register(registry);
+    }
+
     public CustomerResponseDTO registerCustomer(CreateCustomerRequestDTO requestDTO) {
         log.info("Registering customer with email: {}", requestDTO.getEmail());
 
-        // Check if customer already exists
         if (customerRepository.findByEmail(requestDTO.getEmail()).isPresent()) {
+            registrationErrors.increment();
             throw new InvalidCustomerException("Customer with this email already exists");
         }
 
         if (customerRepository.findByPan(requestDTO.getPan()).isPresent()) {
+            registrationErrors.increment();
             throw new InvalidCustomerException("Customer with this PAN already exists");
         }
 
         if (customerRepository.findByAadhaar(requestDTO.getAadhaar()).isPresent()) {
+            registrationErrors.increment();
             throw new InvalidCustomerException("Customer with this Aadhaar already exists");
         }
 
@@ -53,6 +69,7 @@ public class CustomerService {
                 .build();
 
         Customer savedCustomer = customerRepository.save(customer);
+        customersRegistered.increment();
         log.info("Customer registered successfully with ID: {}", savedCustomer.getId());
 
         return mapToResponseDTO(savedCustomer);
@@ -104,4 +121,3 @@ public class CustomerService {
                 .build();
     }
 }
-

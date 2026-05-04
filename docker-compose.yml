@@ -80,11 +80,14 @@ services:
       - SPRING_DATASOURCE_PASSWORD=creditbureaupassword
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
       - SPRING_CLOUD_CONFIG_URI=http://config-server:8888
+      - MANAGEMENT_ZIPKIN_TRACING_ENDPOINT=http://zipkin:9411/api/v2/spans
     depends_on:
       postgres:
         condition: service_healthy
       eureka-server:
         condition: service_healthy
+      zipkin:
+        condition: service_started
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:8081/actuator/health"]
       interval: 15s
@@ -108,11 +111,14 @@ services:
       - SPRING_DATASOURCE_PASSWORD=creditbureaupassword
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
       - SPRING_CLOUD_CONFIG_URI=http://config-server:8888
+      - MANAGEMENT_ZIPKIN_TRACING_ENDPOINT=http://zipkin:9411/api/v2/spans
     depends_on:
       postgres:
         condition: service_healthy
       eureka-server:
         condition: service_healthy
+      zipkin:
+        condition: service_started
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:8082/actuator/health"]
       interval: 15s
@@ -136,11 +142,14 @@ services:
       - SPRING_DATASOURCE_PASSWORD=creditbureaupassword
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
       - SPRING_CLOUD_CONFIG_URI=http://config-server:8888
+      - MANAGEMENT_ZIPKIN_TRACING_ENDPOINT=http://zipkin:9411/api/v2/spans
     depends_on:
       postgres:
         condition: service_healthy
       eureka-server:
         condition: service_healthy
+      zipkin:
+        condition: service_started
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:8083/actuator/health"]
       interval: 15s
@@ -164,11 +173,14 @@ services:
       - SPRING_DATASOURCE_PASSWORD=creditbureaupassword
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
       - SPRING_CLOUD_CONFIG_URI=http://config-server:8888
+      - MANAGEMENT_ZIPKIN_TRACING_ENDPOINT=http://zipkin:9411/api/v2/spans
     depends_on:
       postgres:
         condition: service_healthy
       eureka-server:
         condition: service_healthy
+      zipkin:
+        condition: service_started
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:8084/actuator/health"]
       interval: 15s
@@ -189,6 +201,7 @@ services:
     environment:
       - SPRING_CLOUD_GATEWAY_DISCOVERY_LOCATOR_ENABLED=true
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - MANAGEMENT_ZIPKIN_TRACING_ENDPOINT=http://zipkin:9411/api/v2/spans
     depends_on:
       eureka-server:
         condition: service_healthy
@@ -200,6 +213,8 @@ services:
         condition: service_healthy
       report-service:
         condition: service_healthy
+      zipkin:
+        condition: service_started
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:8080/actuator/health"]
       interval: 15s
@@ -217,6 +232,7 @@ services:
       - "9090:9090"
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./alert.rules.yml:/etc/prometheus/alert.rules.yml
       - prometheus_data:/prometheus
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
@@ -250,6 +266,24 @@ services:
     networks:
       - credit-bureau-network
 
+  # Zipkin
+  zipkin:
+    image: openzipkin/zipkin:latest
+    container_name: credit-bureau-zipkin
+    ports:
+      - "9411:9411"
+    networks:
+      - credit-bureau-network
+
+  # Alertmanager
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: credit-bureau-alertmanager
+    ports:
+      - "9093:9093"
+    networks:
+      - credit-bureau-network
+
 volumes:
   postgres_data:
   prometheus_data:
@@ -258,4 +292,3 @@ volumes:
 networks:
   credit-bureau-network:
     driver: bridge
-

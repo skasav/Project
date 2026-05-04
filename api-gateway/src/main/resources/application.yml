@@ -48,6 +48,48 @@ spring:
           filters:
             - StripPrefix=0
 
+        # OpenAPI configurations
+        - id: openapi-customer
+          uri: lb://customer-service
+          predicates:
+            - Path=/v3/api-docs/customer-service
+          filters:
+            - RewritePath=/v3/api-docs/customer-service, /v3/api-docs
+
+        - id: openapi-credit-score
+          uri: lb://credit-score-service
+          predicates:
+            - Path=/v3/api-docs/credit-score-service
+          filters:
+            - RewritePath=/v3/api-docs/credit-score-service, /v3/api-docs
+
+        - id: openapi-loan-eligibility
+          uri: lb://loan-eligibility-service
+          predicates:
+            - Path=/v3/api-docs/loan-eligibility-service
+          filters:
+            - RewritePath=/v3/api-docs/loan-eligibility-service, /v3/api-docs
+
+        - id: openapi-report
+          uri: lb://report-service
+          predicates:
+            - Path=/v3/api-docs/report-service
+          filters:
+            - RewritePath=/v3/api-docs/report-service, /v3/api-docs
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: customer-service
+        url: /v3/api-docs/customer-service
+      - name: credit-score-service
+        url: /v3/api-docs/credit-score-service
+      - name: loan-eligibility-service
+        url: /v3/api-docs/loan-eligibility-service
+      - name: report-service
+        url: /v3/api-docs/report-service
+
 server:
   port: 8080
   servlet:
@@ -79,4 +121,3 @@ management:
 logging:
   level:
     org.springframework.cloud.gateway: DEBUG
-

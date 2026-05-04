@@ -9,6 +9,9 @@ import com.credit.bureau.report.dto.ReportGenerationRequestDTO;
 import com.credit.bureau.report.dto.ReportResponseDTO;
 import com.credit.bureau.report.entity.CreditReport;
 import com.credit.bureau.report.repository.CreditReportRepository;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -31,30 +34,50 @@ public class ReportService {
     @Autowired
     private CreditScoreClient creditScoreClient;
 
+    private final Counter reportsGenerated;
+    private final Counter reportErrors;
+    private final Timer reportGenerationTimer;
+
+    public ReportService(MeterRegistry registry) {
+        this.reportsGenerated = Counter.builder("reports_generated_total")
+                .description("Total number of credit reports generated")
+                .register(registry);
+        this.reportErrors = Counter.builder("report_generation_errors_total")
+                .description("Total number of report generation errors")
+                .register(registry);
+        this.reportGenerationTimer = Timer.builder("report_generation_duration_seconds")
+                .description("Time taken to generate a credit report")
+                .register(registry);
+    }
+
     public ReportResponseDTO generateReport(ReportGenerationRequestDTO requestDTO) {
         log.info("Generating credit report for customer: {}", requestDTO.getCustomerId());
 
-        try {
-            var customer = customerClient.getCustomer(requestDTO.getCustomerId());
-            var creditScore = creditScoreClient.getCreditScore(requestDTO.getCustomerId());
+        return reportGenerationTimer.record(() -> {
+            try {
+                var customer = customerClient.getCustomer(requestDTO.getCustomerId());
+                var creditScore = creditScoreClient.getCreditScore(requestDTO.getCustomerId());
 
-            String reportContent = buildReportContent(customer, creditScore);
+                String reportContent = buildReportContent(customer, creditScore);
 
-            CreditReport report = CreditReport.builder()
-                    .customerId(requestDTO.getCustomerId())
-                    .reportContent(reportContent)
-                    .creditScore(creditScore.getCurrentScore())
-                    .eligibilityStatus("PENDING")
-                    .build();
+                CreditReport report = CreditReport.builder()
+                        .customerId(requestDTO.getCustomerId())
+                        .reportContent(reportContent)
+                        .creditScore(creditScore.getCurrentScore())
+                        .eligibilityStatus("PENDING")
+                        .build();
 
-            CreditReport savedReport = reportRepository.save(report);
-            log.info("Report generated successfully for customer: {}", requestDTO.getCustomerId());
+                CreditReport savedReport = reportRepository.save(report);
+                reportsGenerated.increment();
+                log.info("Report generated successfully for customer: {}", requestDTO.getCustomerId());
 
-            return mapToResponseDTO(savedReport);
-        } catch (Exception e) {
-            log.error("Error generating report for customer {}: {}", requestDTO.getCustomerId(), e.getMessage());
-            throw new ReportGenerationException("Failed to generate report: " + e.getMessage());
-        }
+                return mapToResponseDTO(savedReport);
+            } catch (Exception e) {
+                reportErrors.increment();
+                log.error("Error generating report for customer {}: {}", requestDTO.getCustomerId(), e.getMessage());
+                throw new ReportGenerationException("Failed to generate report: " + e.getMessage());
+            }
+        });
     }
 
     public ReportResponseDTO getReport(Long reportId) {
@@ -105,4 +128,3 @@ public class ReportService {
                 .build();
     }
 }
-

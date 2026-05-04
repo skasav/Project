@@ -1,53 +1,47 @@
-# ============================================================
-# Prometheus Configuration - Credit Bureau Platform
-#
-# IMPORTANT: Replace YOUR_LOCAL_IP with your machine's IP.
-# Run `ipconfig` (Windows) or `ifconfig` (Mac/Linux) to find it.
-# Look for IPv4 Address under your active Wi-Fi or Ethernet adapter.
-# Example: 192.168.1.11
-# ============================================================
-
 global:
   scrape_interval: 15s
   evaluation_interval: 15s
   external_labels:
     monitor: 'credit-bureau-monitor'
 
+rule_files:
+  - "/etc/prometheus/alert.rules.yml"
+
 scrape_configs:
   - job_name: 'eureka-server'
-    static_configs:
-      - targets: ['YOUR_LOCAL_IP:8761']
     metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:8761']
 
   - job_name: 'config-server'
-    static_configs:
-      - targets: ['YOUR_LOCAL_IP:8888']
     metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:8888']
 
   - job_name: 'customer-service'
-    static_configs:
-      - targets: ['YOUR_LOCAL_IP:8081']
     metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:8081']
 
   - job_name: 'credit-score-service'
-    static_configs:
-      - targets: ['YOUR_LOCAL_IP:8082']
     metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:8082']
 
   - job_name: 'loan-eligibility-service'
-    static_configs:
-      - targets: ['YOUR_LOCAL_IP:8083']
     metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:8083']
 
   - job_name: 'report-service'
-    static_configs:
-      - targets: ['YOUR_LOCAL_IP:8084']
     metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:8084']
 
   - job_name: 'api-gateway'
-    static_configs:
-      - targets: ['YOUR_LOCAL_IP:8080']
     metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:8080']
 
   - job_name: 'prometheus'
     static_configs:

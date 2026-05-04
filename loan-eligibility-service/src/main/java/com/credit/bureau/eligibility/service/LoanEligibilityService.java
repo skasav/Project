@@ -6,6 +6,8 @@ import com.credit.bureau.eligibility.dto.EligibilityCheckRequestDTO;
 import com.credit.bureau.eligibility.dto.EligibilityResponseDTO;
 import com.credit.bureau.eligibility.entity.LoanEligibility;
 import com.credit.bureau.eligibility.repository.LoanEligibilityRepository;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -22,16 +24,37 @@ public class LoanEligibilityService {
     @Autowired
     private CreditScoreClient creditScoreClient;
 
+    private final Counter eligibilityApproved;
+    private final Counter eligibilityRejected;
+    private final Counter eligibilityUnderReview;
+    private final Counter eligibilityErrors;
+
+    public LoanEligibilityService(MeterRegistry registry) {
+        this.eligibilityApproved = Counter.builder("loan_eligibility_decisions_total")
+                .tag("decision", "approved")
+                .description("Total approved loan eligibility decisions")
+                .register(registry);
+        this.eligibilityRejected = Counter.builder("loan_eligibility_decisions_total")
+                .tag("decision", "rejected")
+                .description("Total rejected loan eligibility decisions")
+                .register(registry);
+        this.eligibilityUnderReview = Counter.builder("loan_eligibility_decisions_total")
+                .tag("decision", "under_review")
+                .description("Total under-review loan eligibility decisions")
+                .register(registry);
+        this.eligibilityErrors = Counter.builder("loan_eligibility_errors_total")
+                .description("Total loan eligibility check errors")
+                .register(registry);
+    }
+
     public EligibilityResponseDTO checkEligibility(EligibilityCheckRequestDTO requestDTO) {
         log.info("Checking eligibility for customer: {}", requestDTO.getCustomerId());
 
         try {
-            // Get credit score
             var creditScore = creditScoreClient.getCreditScore(requestDTO.getCustomerId());
             log.info("Retrieved credit score: {} for customer: {}",
                     creditScore.getCurrentScore(), requestDTO.getCustomerId());
 
-            // Apply eligibility rules
             LoanEligibility.EligibilityStatus status;
             String decision;
             String reason;
@@ -44,8 +67,9 @@ public class LoanEligibilityService {
                 status = LoanEligibility.EligibilityStatus.APPROVED;
                 decision = "Approved";
                 reason = "Excellent credit score and financial profile";
-                recommendedAmount = requestDTO.getLoanAmount() * 1.2; // Up to 120% of requested
+                recommendedAmount = requestDTO.getLoanAmount() * 1.2;
                 recommendedRate = 7.5;
+                eligibilityApproved.increment();
             } else if (score >= 670) {
                 if (requestDTO.getLoanAmount() <= 500000) {
                     status = LoanEligibility.EligibilityStatus.APPROVED;
@@ -53,12 +77,14 @@ public class LoanEligibilityService {
                     reason = "Good credit score, approved for requested amount";
                     recommendedAmount = requestDTO.getLoanAmount();
                     recommendedRate = 9.5;
+                    eligibilityApproved.increment();
                 } else {
                     status = LoanEligibility.EligibilityStatus.UNDER_REVIEW;
                     decision = "Under Review";
                     reason = "Good score but requested amount is high, needs manual review";
                     recommendedAmount = 500000.0;
                     recommendedRate = 10.0;
+                    eligibilityUnderReview.increment();
                 }
             } else if (score >= 580) {
                 status = LoanEligibility.EligibilityStatus.UNDER_REVIEW;
@@ -66,15 +92,16 @@ public class LoanEligibilityService {
                 reason = "Fair credit score, requires additional documentation";
                 recommendedAmount = requestDTO.getLoanAmount() * 0.8;
                 recommendedRate = 12.5;
+                eligibilityUnderReview.increment();
             } else {
                 status = LoanEligibility.EligibilityStatus.REJECTED;
                 decision = "Rejected";
                 reason = "Credit score is below minimum threshold for approval";
                 recommendedAmount = 0.0;
                 recommendedRate = 0.0;
+                eligibilityRejected.increment();
             }
 
-            // Save eligibility record
             LoanEligibility eligibility = LoanEligibility.builder()
                     .customerId(requestDTO.getCustomerId())
                     .status(status)
@@ -90,6 +117,7 @@ public class LoanEligibilityService {
 
             return mapToResponseDTO(saved);
         } catch (Exception e) {
+            eligibilityErrors.increment();
             log.error("Error checking eligibility for customer {}: {}",
                     requestDTO.getCustomerId(), e.getMessage());
             throw new EligibilityCheckException("Failed to check eligibility: " + e.getMessage());
@@ -119,4 +147,3 @@ public class LoanEligibilityService {
                 .build();
     }
 }
-

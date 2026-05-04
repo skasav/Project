@@ -1,0 +1,29 @@
+groups:
+  - name: credit-bureau-alerts
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.job }} is down"
+          description: "The service {{ $labels.job }} has been down for more than 1 minute."
+
+      - alert: HighErrorRate
+        expr: rate(http_server_requests_seconds_count{status=~"5.."}[5m]) > 0.05
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Error Rate on {{ $labels.job }}"
+          description: "Service {{ $labels.job }} has an error rate > 5% over the last 5 minutes."
+
+      - alert: HighMemoryUsage
+        expr: (jvm_memory_used_bytes{area="heap"} / jvm_memory_max_bytes{area="heap"}) * 100 > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Heap Memory Usage on {{ $labels.job }}"
+          description: "Service {{ $labels.job }} heap memory usage is above 80%."

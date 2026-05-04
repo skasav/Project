@@ -18,6 +18,8 @@ spring:
     config:
       enabled: true
       uri: http://localhost:8888
+  zipkin:
+    base-url: http://localhost:9411
 
 server:
   port: 8084
@@ -48,6 +50,9 @@ management:
         enabled: true
     tags:
       application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 1.0
 
 springdoc:
   api-docs:
@@ -55,4 +60,3 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
     enabled: true
-
